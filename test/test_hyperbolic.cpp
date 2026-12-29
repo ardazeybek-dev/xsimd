@@ -92,6 +92,21 @@ struct hyperbolic_test
         }
     }
 
+#ifndef __FAST_MATH__
+    void test_acosh_domain()
+    {
+        value_type max = std::numeric_limits<value_type>::max();
+        value_type inf = std::numeric_limits<value_type>::infinity();
+        for (value_type v : { value_type(0.5), value_type(-1), value_type(-1e5), value_type(-1e9), value_type(-1e30), -max, -inf })
+        {
+            CAPTURE(v);
+            CHECK(xsimd::all(xsimd::isnan(acosh(batch_type(v)))));
+        }
+        CHECK_BATCH_EQ(acosh(batch_type(1)), batch_type(0));
+        CHECK_BATCH_EQ(acosh(batch_type(inf)), batch_type(inf));
+    }
+#endif
+
     void test_reciprocal_functions()
     {
         // asinh
@@ -150,6 +165,13 @@ TEST_CASE_TEMPLATE("[hyperbolic]", B, BATCH_FLOAT_TYPES)
     {
         Test.test_hyperbolic_functions();
     }
+
+#ifndef __FAST_MATH__
+    SUBCASE("acosh outside of the domain")
+    {
+        Test.test_acosh_domain();
+    }
+#endif
 
     SUBCASE("reciprocal")
     {
